@@ -2,7 +2,9 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#1c1917">
+  <meta name="description" content="Discover the menu, reserve a table, and plan your visit to The Club Cafe in Giridih.">
   <title>The Club Cafe — A Unit of TCG | Giridih</title>
   <!-- Tailwind via CDN + custom base -->
   <script src="https://cdn.tailwindcss.com"></script>
@@ -14,9 +16,25 @@
     /* Custom colors + base typography */
     body {
       font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
-      background-color: #FAF8F5;
+      background-color: #f8f6f2;
       color: #1C1917;
       scroll-behavior: smooth;
+    }
+    button, a, input, select { -webkit-tap-highlight-color: transparent; }
+    :focus-visible { outline: 3px solid #d97706; outline-offset: 3px; }
+    .hero-photo {
+      background: linear-gradient(180deg, transparent 45%, rgba(28, 25, 23, .74)),
+        url("https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?auto=format&fit=crop&w=1200&q=85") center 55% / cover;
+    }
+    .menu-search:focus { border-color: #d97706; box-shadow: 0 0 0 3px rgba(217, 119, 6, .14); }
+    #navLinks.is-hidden { display: none !important; }
+    @media (max-width: 640px) {
+      .admin-tabs { gap: 1.25rem; overflow-x: auto; white-space: nowrap; scrollbar-width: thin; }
+      .admin-record table { min-width: 640px; }
+      .admin-menu-row { align-items: flex-start; flex-direction: column; }
+      .admin-menu-actions { width: 100%; justify-content: space-between; gap: .5rem; }
+      .admin-menu-actions > div:first-child { flex: 1; }
+      .admin-menu-actions input { width: 4.5rem; }
     }
     /* Amber accent classes */
     .bg-amber-accent { background-color: #D97706; }
@@ -79,15 +97,31 @@
 <body class="min-h-screen antialiased">
 
   <!-- ========== GLOBAL TOP NAV (Customer/Admin Toggle) ========== -->
-  <nav class="sticky top-0 z-50 bg-[#FAF8F5]/95 backdrop-blur-sm border-b border-stone-200 px-4 py-3 flex items-center justify-between">
+  <nav class="sticky top-0 z-50 bg-[#FAF8F5]/95 backdrop-blur-sm border-b border-stone-200 px-4 py-3">
+    <div class="max-w-7xl mx-auto flex items-center justify-between gap-3">
     <div class="flex items-center gap-2">
-      <span class="font-bold text-xl tracking-tight text-stone-800">The Club Cafe</span>
+      <a href="#" class="font-extrabold text-lg sm:text-xl tracking-tight text-stone-800" aria-label="The Club Cafe home">The Club Cafe</a>
       <span class="hidden sm:inline-block text-xs font-medium bg-amber-100 text-amber-800 px-2 py-1 rounded-full">By TCG</span>
     </div>
-    <!-- View toggle: Customer | Owner Demo -->
-    <div class="flex items-center bg-stone-200/70 rounded-full p-1">
-      <button id="viewCustomerBtn" class="px-3 py-1.5 text-sm font-semibold rounded-full bg-white shadow-sm text-stone-800 transition-all">Customer View</button>
-      <button id="viewAdminBtn" class="px-3 py-1.5 text-sm font-semibold rounded-full text-stone-600 hover:text-stone-800 transition-all">Owner / Admin Demo</button>
+    <div class="flex items-center gap-2">
+      <div id="navLinks" class="hidden md:flex items-center gap-5 mr-3 text-sm font-semibold text-stone-600">
+        <a class="hover:text-amber-700 transition-colors" href="#menuSection">Menu</a>
+        <a class="hover:text-amber-700 transition-colors" href="#experienceSection">The experience</a>
+        <a class="hover:text-amber-700 transition-colors" href="#visitSection">Find us</a>
+      </div>
+      <div class="flex items-center bg-stone-200/70 rounded-full p-1">
+        <button id="viewCustomerBtn" aria-pressed="true" class="px-2.5 sm:px-3 py-1.5 text-xs sm:text-sm font-semibold rounded-full bg-white shadow-sm text-stone-800 transition-all">Visit</button>
+        <button id="viewAdminBtn" aria-pressed="false" class="px-2.5 sm:px-3 py-1.5 text-xs sm:text-sm font-semibold rounded-full text-stone-600 hover:text-stone-800 transition-all">Owner demo</button>
+      </div>
+      <button id="mobileMenuBtn" class="md:hidden w-10 h-10 rounded-full border border-stone-300 bg-white text-stone-700" type="button" aria-label="Open navigation" aria-expanded="false">
+        <i class="fas fa-bars" aria-hidden="true"></i>
+      </button>
+    </div>
+    </div>
+    <div id="mobileNavLinks" class="hidden md:hidden max-w-7xl mx-auto pt-3 mt-3 border-t border-stone-200 flex-col gap-1 text-sm font-semibold text-stone-700">
+      <a class="rounded-lg px-3 py-2 hover:bg-stone-100" href="#menuSection">Explore the menu</a>
+      <a class="rounded-lg px-3 py-2 hover:bg-stone-100" href="#experienceSection">The experience</a>
+      <a class="rounded-lg px-3 py-2 hover:bg-stone-100" href="#visitSection">Find us</a>
     </div>
   </nav>
 
@@ -95,23 +129,23 @@
   <main id="customerView" class="block">
 
     <!-- HERO SECTION -->
-    <section class="relative overflow-hidden px-4 pt-6 pb-10 md:pb-16">
+    <section class="relative overflow-hidden px-4 py-10 md:py-16">
       <div class="max-w-6xl mx-auto flex flex-col md:flex-row items-center gap-8">
         <!-- Left text -->
         <div class="flex-1 text-center md:text-left space-y-4">
           <!-- brand lockup -->
           <div class="flex flex-wrap items-center justify-center md:justify-start gap-2">
-            <h1 class="text-4xl md:text-5xl font-extrabold tracking-tight text-stone-900">The Club Cafe</h1>
-            <span class="bg-amber-100 text-amber-800 text-xs font-semibold px-3 py-1 rounded-full whitespace-nowrap">By TCG — The Club Giridihwala</span>
+            <h1 class="text-4xl md:text-6xl font-extrabold tracking-tight text-stone-900">Make room<br class="hidden md:block"> for good times.</h1>
+            <span class="bg-amber-100 text-amber-800 text-xs font-semibold px-3 py-1 rounded-full whitespace-nowrap">The Club Cafe · Giridih</span>
           </div>
           <!-- tagline -->
           <p class="text-xl md:text-2xl font-medium text-stone-700 max-w-xl leading-snug">
-            Giridih’s Rooftop Spot for Breakfast, Brunch, Evening Bites & Live Music.
+            Your rooftop pause for slow mornings, easy brunches, and evenings worth lingering over.
           </p>
           <!-- status pill + location -->
           <div class="flex flex-wrap items-center justify-center md:justify-start gap-3 pt-1">
-            <span class="inline-flex items-center gap-1.5 bg-green-100 text-green-800 text-sm font-medium px-3 py-1.5 rounded-full">
-              <span class="w-2 h-2 bg-green-600 rounded-full animate-pulse"></span> Open Now • 9:00 AM – 11:00 PM
+            <span id="openingStatus" class="inline-flex items-center gap-1.5 bg-green-100 text-green-800 text-sm font-medium px-3 py-1.5 rounded-full">
+              <span class="w-2 h-2 bg-green-600 rounded-full animate-pulse"></span> Open daily · 9:00 AM – 11:00 PM
             </span>
             <span class="inline-flex items-center gap-1.5 bg-stone-100 text-stone-700 text-sm font-medium px-3 py-1.5 rounded-full">
               <i class="fas fa-map-pin text-amber-600"></i> Harichak, Giridih, Jharkhand
@@ -119,21 +153,19 @@
           </div>
           <!-- CTAs -->
           <div class="flex flex-wrap items-center justify-center md:justify-start gap-3 pt-4">
-            <a href="#menuSection" class="bg-amber-600 hover:bg-amber-700 text-white font-semibold px-6 py-3 rounded-full shadow-md transition-all text-sm md:text-base">
-              Explore Live Menu
+            <a href="#menuSection" class="bg-stone-900 hover:bg-stone-800 text-white font-semibold px-6 py-3 rounded-full shadow-md transition-all text-sm md:text-base">
+              Explore the menu
             </a>
             <button id="openPreBookModalBtn" class="border border-stone-300 bg-white hover:bg-stone-50 text-stone-800 font-semibold px-6 py-3 rounded-full shadow-sm transition-all text-sm md:text-base">
               Pre-Book Rooftop Table
             </button>
           </div>
         </div>
-        <!-- Right: Hero image placeholder (golden hour rooftop) -->
         <div class="flex-1 w-full max-w-md md:max-w-lg">
-          <div class="aspect-[4/3] rounded-2xl bg-gradient-to-br from-amber-100 via-amber-200 to-amber-300 shadow-lg flex items-center justify-center text-amber-800/70 p-4 border border-amber-200">
-            <div class="text-center">
-              <i class="fas fa-sun text-5xl mb-3 text-amber-600"></i>
-              <p class="font-medium text-amber-800">Golden hour rooftop dining</p>
-              <p class="text-xs mt-1 opacity-70">(imagine string lights, warm glow, city view)</p>
+          <div class="hero-photo aspect-[4/3] rounded-[2rem] shadow-xl flex items-end p-6 md:p-8 border border-white/50 overflow-hidden">
+            <div class="text-white">
+              <span class="text-xs uppercase tracking-[.2em] font-bold text-amber-200">A little above the everyday</span>
+              <p class="text-2xl md:text-3xl font-bold mt-2">Good food.<br>Better company.</p>
             </div>
           </div>
         </div>
@@ -142,8 +174,8 @@
 
     <!-- QUICK ACTION BAR -->
     <section class="px-4 -mt-2 mb-8">
-      <div class="max-w-4xl mx-auto grid grid-cols-3 gap-3">
-        <a href="tel:+919876543210" class="bg-white border border-stone-200 rounded-2xl py-4 px-2 text-center card-shadow hover:shadow-md transition-all flex flex-col items-center gap-1">
+      <div class="max-w-4xl mx-auto grid grid-cols-1 sm:grid-cols-3 gap-3">
+      <a href="tel:+919876543210" class="bg-white border border-stone-200 rounded-2xl py-4 px-2 text-center card-shadow hover:shadow-md transition-all flex flex-col items-center gap-1">
           <i class="fas fa-phone-alt text-amber-600 text-xl"></i>
           <span class="font-semibold text-sm">Call Counter</span>
           <span class="text-xs text-stone-500 truncate w-full">+91 98765 43210</span>
@@ -165,86 +197,142 @@
     <section id="menuSection" class="px-4 py-8 bg-white/60 rounded-3xl mx-4 my-4 shadow-sm border border-stone-200">
       <div class="max-w-6xl mx-auto">
         <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6">
-          <h2 class="text-2xl font-bold tracking-tight flex items-center gap-2">
-            <i class="fas fa-qrcode text-amber-600"></i> Live QR Digital Menu
-          </h2>
+          <div>
+            <p class="text-xs font-bold uppercase tracking-[.18em] text-amber-700 mb-1">Made for your cravings</p>
+            <h2 class="text-2xl font-bold tracking-tight flex items-center gap-2">
+              <i class="fas fa-utensils text-amber-600" aria-hidden="true"></i> Explore the menu
+            </h2>
+          </div>
           <!-- filter tabs -->
           <div class="flex flex-wrap gap-2" id="categoryTabs">
-            <button data-category="all" class="cat-tab active px-4 py-1.5 rounded-full border border-stone-300 text-sm font-medium transition-all bg-amber-600 text-white border-amber-600">All</button>
-            <button data-category="breakfast" class="cat-tab px-4 py-1.5 rounded-full border border-stone-300 text-sm font-medium transition-all">Breakfast</button>
-            <button data-category="brunch" class="cat-tab px-4 py-1.5 rounded-full border border-stone-300 text-sm font-medium transition-all">Brunch</button>
-            <button data-category="evening" class="cat-tab px-4 py-1.5 rounded-full border border-stone-300 text-sm font-medium transition-all">Evening Bites</button>
-            <button data-category="beverages" class="cat-tab px-4 py-1.5 rounded-full border border-stone-300 text-sm font-medium transition-all">Beverages</button>
+            <button data-category="all" aria-pressed="true" class="cat-tab active px-4 py-1.5 rounded-full border border-stone-300 text-sm font-medium transition-all bg-amber-600 text-white border-amber-600">All</button>
+            <button data-category="breakfast" aria-pressed="false" class="cat-tab px-4 py-1.5 rounded-full border border-stone-300 text-sm font-medium transition-all">Breakfast</button>
+            <button data-category="brunch" aria-pressed="false" class="cat-tab px-4 py-1.5 rounded-full border border-stone-300 text-sm font-medium transition-all">Brunch</button>
+            <button data-category="evening" aria-pressed="false" class="cat-tab px-4 py-1.5 rounded-full border border-stone-300 text-sm font-medium transition-all">Evening Bites</button>
+            <button data-category="beverages" aria-pressed="false" class="cat-tab px-4 py-1.5 rounded-full border border-stone-300 text-sm font-medium transition-all">Beverages</button>
           </div>
         </div>
 
+        <div class="flex flex-col sm:flex-row gap-3 mb-5">
+          <label class="relative flex-1">
+            <span class="sr-only">Search the menu</span>
+            <i class="fas fa-search absolute left-4 top-1/2 -translate-y-1/2 text-stone-400" aria-hidden="true"></i>
+            <input id="menuSearch" type="search" class="menu-search w-full rounded-xl border border-stone-300 bg-white py-3 pl-11 pr-4 text-sm outline-none transition" placeholder="Search dishes or ingredients">
+          </label>
+          <button id="vegFilterBtn" type="button" aria-pressed="false" class="inline-flex items-center justify-center gap-2 rounded-xl border border-stone-300 bg-white px-4 py-3 text-sm font-semibold text-stone-700 hover:border-green-600 transition-colors">
+            <span class="inline-block h-3 w-3 border-2 border-green-700 p-0.5"><span class="block h-full w-full rounded-full bg-green-700"></span></span>
+            Vegetarian only
+          </button>
+        </div>
+        <p id="menuResultCount" class="text-xs text-stone-500 mb-3" aria-live="polite"></p>
+
         <!-- Menu items grid (dynamic via JS) -->
-        <div id="menuGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-5">
+        <div id="menuGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-5" aria-live="polite">
           <!-- populated by JS -->
         </div>
         <p class="text-xs text-stone-500 mt-6 text-center">* Dine-in & takeout available. No online checkout — billing at counter.</p>
       </div>
     </section>
 
-    <!-- PRE-BOOKING MODAL (triggered by button, also can be opened via "Pre-Book Rooftop Table") -->
-    <div id="preBookModal" class="fixed inset-0 z-50 flex items-center justify-center p-4 modal-overlay hidden">
+    <section id="experienceSection" class="px-4 py-12 md:py-16">
+      <div class="max-w-6xl mx-auto grid md:grid-cols-[.8fr_1.2fr] gap-8 md:gap-14 items-center">
+        <div>
+          <p class="text-xs font-bold uppercase tracking-[.18em] text-amber-700">More than a meal</p>
+          <h2 class="text-3xl md:text-4xl font-extrabold tracking-tight mt-3">Your day, with a little more flavour.</h2>
+          <p class="text-stone-600 leading-relaxed mt-4">Come as you are. Settle in for breakfast, meet over brunch, or make an evening of it on the rooftop.</p>
+          <a href="#visitSection" class="inline-flex items-center gap-2 text-amber-800 font-bold mt-5 hover:text-amber-900">Plan your visit <i class="fas fa-arrow-right text-sm" aria-hidden="true"></i></a>
+        </div>
+        <div class="grid sm:grid-cols-3 gap-3">
+          <article class="rounded-2xl bg-white border border-stone-200 p-5 card-shadow">
+            <i class="fas fa-coffee text-amber-700 text-xl" aria-hidden="true"></i>
+            <h3 class="font-bold mt-4">Slow mornings</h3>
+            <p class="text-sm text-stone-500 mt-1">Breakfast worth getting out of bed for.</p>
+          </article>
+          <article class="rounded-2xl bg-white border border-stone-200 p-5 card-shadow">
+            <i class="fas fa-utensils text-amber-700 text-xl" aria-hidden="true"></i>
+            <h3 class="font-bold mt-4">Easy afternoons</h3>
+            <p class="text-sm text-stone-500 mt-1">Brunch, bites, and one more conversation.</p>
+          </article>
+          <article class="rounded-2xl bg-white border border-stone-200 p-5 card-shadow">
+            <i class="fas fa-music text-amber-700 text-xl" aria-hidden="true"></i>
+            <h3 class="font-bold mt-4">Rooftop evenings</h3>
+            <p class="text-sm text-stone-500 mt-1">A relaxed setting for a change of pace.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="visitSection" class="px-4 pb-12">
+      <div class="max-w-6xl mx-auto rounded-3xl bg-stone-900 text-white p-6 md:p-10 grid md:grid-cols-2 gap-8 items-center">
+        <div>
+          <p class="text-xs font-bold uppercase tracking-[.18em] text-amber-300">Come find your spot</p>
+          <h2 class="text-3xl font-extrabold mt-3">We’ll save you a seat.</h2>
+          <p class="text-stone-300 mt-3">Harichak, Giridih, Jharkhand<br>Open daily, 9:00 AM – 11:00 PM</p>
+        </div>
+        <div class="flex flex-col sm:flex-row md:justify-end gap-3">
+          <button id="visitBookBtn" class="rounded-full bg-amber-500 px-6 py-3 font-bold text-stone-950 hover:bg-amber-400 transition-colors">Request a table</button>
+          <a href="https://maps.google.com/?q=Harichak,Giridih,Jharkhand" target="_blank" rel="noopener noreferrer" class="rounded-full border border-white/30 px-6 py-3 text-center font-bold hover:bg-white/10 transition-colors">Get directions</a>
+        </div>
+      </div>
+    </section>
+
+    <div id="preBookModal" class="fixed inset-0 z-50 flex items-center justify-center p-4 modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="bookingTitle">
       <div class="bg-white rounded-3xl max-w-lg w-full max-h-[90vh] overflow-y-auto p-6 card-shadow relative">
-        <button id="closePreBookModal" class="absolute top-4 right-4 text-stone-500 hover:text-stone-800 text-2xl">&times;</button>
-        <h3 class="text-2xl font-bold mb-1">Pre-Book Rooftop Table</h3>
-        <p class="text-sm text-stone-500 mb-4">Optional token advance to secure your spot.</p>
+        <button id="closePreBookModal" type="button" aria-label="Close booking form" class="absolute top-4 right-4 text-stone-500 hover:text-stone-800 text-2xl">&times;</button>
+        <h3 id="bookingTitle" class="text-2xl font-bold mb-1">Request a Table</h3>
+        <p class="text-sm text-stone-500 mb-4">This demo records a request in the page only. No payment or live reservation is made.</p>
         <!-- form -->
         <form id="preBookForm" class="space-y-4">
           <div>
-            <label class="block text-sm font-medium mb-1">Guest Name</label>
-            <input type="text" id="guestName" required class="w-full border border-stone-300 rounded-xl px-4 py-2.5 focus:ring-2 focus:ring-amber-500 focus:border-transparent" placeholder="e.g. Rohan Kumar">
+            <label for="guestName" class="block text-sm font-medium mb-1">Guest Name</label>
+            <input type="text" id="guestName" autocomplete="name" required class="w-full border border-stone-300 rounded-xl px-4 py-2.5 focus:ring-2 focus:ring-amber-500 focus:border-transparent" placeholder="e.g. Rohan Kumar">
           </div>
           <div>
-            <label class="block text-sm font-medium mb-1">Phone Number</label>
-            <input type="tel" id="guestPhone" required class="w-full border border-stone-300 rounded-xl px-4 py-2.5 focus:ring-2 focus:ring-amber-500" placeholder="10-digit mobile">
+            <label for="guestPhone" class="block text-sm font-medium mb-1">Phone Number</label>
+            <input type="tel" id="guestPhone" autocomplete="tel" required class="w-full border border-stone-300 rounded-xl px-4 py-2.5 focus:ring-2 focus:ring-amber-500" placeholder="10-digit mobile">
           </div>
           <div class="grid grid-cols-2 gap-3">
             <div>
-              <label class="block text-sm font-medium mb-1">Date</label>
+              <label for="guestDate" class="block text-sm font-medium mb-1">Date</label>
               <input type="date" id="guestDate" required class="w-full border border-stone-300 rounded-xl px-4 py-2.5">
             </div>
             <div>
-              <label class="block text-sm font-medium mb-1">Time Slot</label>
+              <label for="guestTime" class="block text-sm font-medium mb-1">Time Slot</label>
               <select id="guestTime" class="w-full border border-stone-300 rounded-xl px-4 py-2.5 bg-white">
+                <option>9:00 AM – 10:30 AM</option>
+                <option>10:30 AM – 12:00 PM</option>
                 <option>12:00 PM – 1:30 PM</option>
                 <option>1:30 PM – 3:00 PM</option>
                 <option>3:00 PM – 4:30 PM</option>
                 <option>5:00 PM – 6:30 PM</option>
                 <option>7:00 PM – 8:30 PM</option>
                 <option>8:30 PM – 10:00 PM</option>
+                <option>10:00 PM – 11:00 PM</option>
               </select>
             </div>
           </div>
           <div class="grid grid-cols-2 gap-3">
             <div>
-              <label class="block text-sm font-medium mb-1">Guests Count</label>
-              <input type="number" id="guestCount" min="1" max="12" value="2" class="w-full border border-stone-300 rounded-xl px-4 py-2.5">
+              <label for="guestCount" class="block text-sm font-medium mb-1">Guests Count</label>
+              <input type="number" id="guestCount" min="1" max="12" value="2" required class="w-full border border-stone-300 rounded-xl px-4 py-2.5">
             </div>
             <div>
-              <label class="block text-sm font-medium mb-1">Seating</label>
+              <label for="seatingPref" class="block text-sm font-medium mb-1">Seating</label>
               <select id="seatingPref" class="w-full border border-stone-300 rounded-xl px-4 py-2.5 bg-white">
                 <option>Rooftop</option>
                 <option>Indoor</option>
               </select>
             </div>
           </div>
-          <div class="bg-amber-50 border border-amber-200 rounded-xl p-3 text-sm">
-            <span class="font-semibold text-amber-800">Token Advance: ₹200</span>
-            <span class="text-stone-600"> (Adjusted in final bill at the counter)</span>
-          </div>
           <button type="submit" class="w-full bg-amber-600 hover:bg-amber-700 text-white font-semibold py-3 rounded-xl transition-all">
-            Confirm & Pay Token (Demo)
+            Save booking request
           </button>
         </form>
         <!-- Receipt area (hidden initially) -->
         <div id="bookingReceipt" class="hidden mt-4 p-4 bg-green-50 border border-green-200 rounded-xl text-sm">
-          <p class="font-bold text-green-800">✅ Booking Confirmed (Demo)</p>
+          <p class="font-bold text-green-800">Request saved in this demo</p>
           <p id="receiptDetails" class="text-stone-700 mt-1"></p>
-          <p class="text-xs text-stone-500 mt-2">Token ₹200 adjusted in final bill.</p>
+          <p class="text-xs text-stone-500 mt-2">This is not a confirmed reservation. Please call the cafe to confirm availability.</p>
         </div>
       </div>
     </div>
@@ -277,8 +365,7 @@
     <footer class="px-4 py-8 border-t border-stone-200 text-center text-sm text-stone-500 mt-6">
       <p class="font-medium text-stone-700">The Club Cafe — A Unit of TCG (The Club Giridihwala)</p>
       <p class="mt-1">Harichak, Giridih, Jharkhand • Daily 9:00 AM – 11:00 PM</p>
-      <p class="mt-1">Instagram: @theclubcafe_giridih (placeholder)</p>
-      <p class="mt-3 text-xs opacity-70">Powered by Custom Hospitality Software — Demo Build.</p>
+      <p class="mt-3 text-xs opacity-70">A TCG destination in Giridih.</p>
     </footer>
   </main>
 
@@ -289,7 +376,7 @@
       <span class="text-xs bg-amber-100 text-amber-800 px-3 py-1 rounded-full">Live demo — changes reflect instantly</span>
     </div>
     <!-- admin tabs -->
-    <div class="flex border-b border-stone-200 mb-6 gap-6">
+    <div class="admin-tabs flex border-b border-stone-200 mb-6 gap-6">
       <button data-admin-tab="menu" class="admin-tab active pb-2 text-base font-semibold text-amber-600 border-b-3 border-amber-600">Live Menu Toggle</button>
       <button data-admin-tab="customers" class="admin-tab pb-2 text-base font-medium text-stone-600 hover:text-stone-900">Customer Visit Log</button>
       <button data-admin-tab="expenses" class="admin-tab pb-2 text-base font-medium text-stone-600 hover:text-stone-900">Daily Expense Ledger</button>
@@ -320,7 +407,7 @@
           <button id="addWalkinBtn" class="bg-amber-600 hover:bg-amber-700 text-white text-sm font-medium px-4 py-1.5 rounded-lg">+ Add Walk-in</button>
         </div>
       </div>
-      <div class="overflow-x-auto rounded-xl border border-stone-200">
+      <div class="admin-record overflow-x-auto rounded-xl border border-stone-200">
         <table class="min-w-full bg-white text-sm">
           <thead class="bg-stone-100">
             <tr>
@@ -397,7 +484,7 @@
       </div>
 
       <!-- expense table -->
-      <div class="overflow-x-auto rounded-xl border border-stone-200">
+      <div class="admin-record overflow-x-auto rounded-xl border border-stone-200">
         <table class="min-w-full bg-white text-sm">
           <thead class="bg-stone-100">
             <tr>
@@ -420,6 +507,18 @@
   <!-- ========== JAVASCRIPT ========== -->
   <script>
     (function() {
+      function localDateString(date = new Date()) {
+        const year = date.getFullYear();
+        const month = String(date.getMonth() + 1).padStart(2, '0');
+        const day = String(date.getDate()).padStart(2, '0');
+        return `${year}-${month}-${day}`;
+      }
+      function dateDaysAgo(days) {
+        const date = new Date();
+        date.setDate(date.getDate() - days);
+        return localDateString(date);
+      }
+
       // ---------- SHARED DATA (menu items) ----------
       const menuItems = [
         { id: 1, name: 'Classic Eggs Benedict', category: 'breakfast', price: 349, veg: false, desc: 'Poached eggs, hollandaise, toasted muffin', tags: ['Dine-in', 'Takeout'], available: true },
@@ -442,20 +541,20 @@
 
       // ---------- CUSTOMER VISIT LOG (sample + dynamic) ----------
       let visitLog = [
-        { name: 'Amit Kumar', phone: '9876543210', date: '2025-03-15', type: 'Dine-in', status: 'Completed' },
-        { name: 'Priya Singh', phone: '8765432109', date: '2025-03-15', type: 'Takeout', status: 'Completed' },
-        { name: 'Rahul Verma', phone: '7654321098', date: '2025-03-14', type: 'Dine-in', status: 'Completed' },
-        { name: 'Sneha Raj', phone: '6543210987', date: '2025-03-14', type: 'Pre-Booking', status: 'Confirmed' }
+        { name: 'Amit Kumar', phone: '9876543210', date: dateDaysAgo(0), type: 'Dine-in', status: 'Completed' },
+        { name: 'Priya Singh', phone: '8765432109', date: dateDaysAgo(0), type: 'Takeout', status: 'Completed' },
+        { name: 'Rahul Verma', phone: '7654321098', date: dateDaysAgo(1), type: 'Dine-in', status: 'Completed' },
+        { name: 'Sneha Raj', phone: '6543210987', date: dateDaysAgo(1), type: 'Pre-Booking', status: 'Confirmed' }
       ];
 
       // ---------- EXPENSES (sample) ----------
       let expenses = [
-        { id: 'e1', date: '2025-03-15', category: 'Raw Materials / Groceries', note: 'Milk & Coffee Beans', amount: 2450, mode: 'UPI' },
-        { id: 'e2', date: '2025-03-15', category: 'Packaging', note: 'Takeaway Boxes', amount: 1200, mode: 'Cash' },
-        { id: 'e3', date: '2025-03-14', category: 'Live Music Artist', note: 'Acoustic Artist Payout', amount: 3500, mode: 'Bank Transfer' },
-        { id: 'e4', date: '2025-03-14', category: 'Gas / Electricity', note: 'Cylinder Refill', amount: 1800, mode: 'Cash' },
-        { id: 'e5', date: '2025-03-13', category: 'Raw Materials / Groceries', note: 'Fresh Vegetables & Fruits', amount: 3200, mode: 'UPI' },
-        { id: 'e6', date: '2025-03-13', category: 'Maintenance / Misc', note: 'Cleaning Supplies', amount: 650, mode: 'Cash' }
+        { id: 'e1', date: dateDaysAgo(0), category: 'Raw Materials / Groceries', note: 'Milk & Coffee Beans', amount: 2450, mode: 'UPI' },
+        { id: 'e2', date: dateDaysAgo(0), category: 'Packaging', note: 'Takeaway Boxes', amount: 1200, mode: 'Cash' },
+        { id: 'e3', date: dateDaysAgo(1), category: 'Live Music Artist', note: 'Acoustic Artist Payout', amount: 3500, mode: 'Bank Transfer' },
+        { id: 'e4', date: dateDaysAgo(1), category: 'Gas / Electricity', note: 'Cylinder Refill', amount: 1800, mode: 'Cash' },
+        { id: 'e5', date: dateDaysAgo(2), category: 'Raw Materials / Groceries', note: 'Fresh Vegetables & Fruits', amount: 3200, mode: 'UPI' },
+        { id: 'e6', date: dateDaysAgo(2), category: 'Maintenance / Misc', note: 'Cleaning Supplies', amount: 650, mode: 'Cash' }
       ];
 
       // ---------- DOM refs ----------
@@ -473,6 +572,11 @@
       const upiExpenseDisplay = document.getElementById('upiExpenseDisplay');
       const adminTabs = document.querySelectorAll('.admin-tab');
       const adminTabContents = document.querySelectorAll('.admin-tab-content');
+      const menuSearch = document.getElementById('menuSearch');
+      const vegFilterBtn = document.getElementById('vegFilterBtn');
+      const menuResultCount = document.getElementById('menuResultCount');
+      let menuSearchTerm = '';
+      let vegetarianOnly = false;
 
       // Modal
       const preBookModal = document.getElementById('preBookModal');
@@ -482,20 +586,40 @@
       const bookingReceipt = document.getElementById('bookingReceipt');
       const receiptDetails = document.getElementById('receiptDetails');
 
+      function escapeHtml(value) {
+        return String(value).replace(/[&<>"']/g, character => ({
+          '&': '&amp;',
+          '<': '&lt;',
+          '>': '&gt;',
+          '"': '&quot;',
+          "'": '&#39;'
+        })[character]);
+      }
+
       // ---------- RENDER CUSTOMER MENU ----------
       function renderCustomerMenu(filter = 'all') {
         if (!menuGrid) return;
-        const filtered = filter === 'all' ? menuItems : menuItems.filter(item => item.category === filter);
+        const searchTerm = menuSearchTerm.toLocaleLowerCase();
+        const filtered = menuItems.filter(item => {
+          const matchesCategory = filter === 'all' || item.category === filter;
+          const matchesSearch = `${item.name} ${item.desc} ${item.category}`.toLocaleLowerCase().includes(searchTerm);
+          return matchesCategory && matchesSearch && (!vegetarianOnly || item.veg);
+        });
+        menuResultCount.textContent = `${filtered.length} ${filtered.length === 1 ? 'dish' : 'dishes'}${filter !== 'all' ? ` · ${filter}` : ''}`;
+        if (!filtered.length) {
+          menuGrid.innerHTML = '<p class="sm:col-span-2 lg:col-span-3 rounded-2xl border border-dashed border-stone-300 bg-white p-8 text-center text-stone-500">No dishes match your search. Try another name or category.</p>';
+          return;
+        }
         menuGrid.innerHTML = filtered.map(item => {
           const soldOutClass = !item.available ? 'sold-out-item' : '';
           return `
             <div class="bg-white border border-stone-200 rounded-2xl p-4 card-shadow flex flex-col ${soldOutClass} relative">
               ${!item.available ? '<span class="absolute top-3 right-3 bg-red-100 text-red-700 text-xs font-semibold px-2 py-0.5 rounded-full">Sold Out</span>' : ''}
               <div class="flex items-start justify-between">
-                <h4 class="font-bold text-base">${item.name}</h4>
+                <h4 class="font-bold text-base">${escapeHtml(item.name)}</h4>
                 <span class="text-lg font-bold text-amber-700 ml-2">₹${item.price}</span>
               </div>
-              <p class="text-xs text-stone-500 mt-1 flex-1">${item.desc}</p>
+              <p class="text-xs text-stone-500 mt-1 flex-1">${escapeHtml(item.desc)}</p>
               <div class="flex flex-wrap items-center gap-1.5 mt-3">
                 <span class="text-xs px-2 py-0.5 rounded-full ${item.veg ? 'bg-green-50 text-green-700' : 'bg-red-50 text-red-700'}">${item.veg ? '🟢 Veg' : '🔴 Non-veg'}</span>
                 ${item.tags.map(tag => `<span class="text-xs bg-stone-100 text-stone-600 px-2 py-0.5 rounded-full">${tag}</span>`).join('')}
@@ -509,7 +633,7 @@
       function renderAdminMenuList() {
         if (!adminMenuList) return;
         adminMenuList.innerHTML = menuItems.map(item => `
-          <div class="flex items-center justify-between bg-white border border-stone-200 rounded-xl p-4">
+          <div class="admin-menu-row flex items-center justify-between bg-white border border-stone-200 rounded-xl p-4">
             <div class="flex-1">
               <div class="flex items-center gap-2">
                 <span class="font-semibold">${item.name}</span>
@@ -520,7 +644,7 @@
                 <span class="text-sm font-medium">₹<span class="item-price-display">${item.price}</span></span>
               </div>
             </div>
-            <div class="flex items-center gap-4">
+            <div class="admin-menu-actions flex items-center gap-4">
               <!-- price edit inline -->
               <div class="flex items-center gap-1">
                 <input type="number" id="priceInput-${item.id}" value="${item.price}" class="w-20 border border-stone-300 rounded-lg px-2 py-1 text-sm" min="1" step="1">
@@ -588,11 +712,11 @@
         if (!customerTableBody) return;
         customerTableBody.innerHTML = visitLog.map(entry => `
           <tr class="border-t border-stone-200">
-            <td class="px-4 py-3 font-medium">${entry.name}</td>
-            <td class="px-4 py-3 text-stone-600">${entry.phone}</td>
-            <td class="px-4 py-3 text-stone-600">${entry.date}</td>
-            <td class="px-4 py-3"><span class="text-xs px-2 py-0.5 rounded-full ${entry.type === 'Pre-Booking' ? 'bg-amber-100 text-amber-800' : entry.type === 'Takeout' ? 'bg-blue-50 text-blue-700' : 'bg-stone-100 text-stone-700'}">${entry.type}</span></td>
-            <td class="px-4 py-3"><span class="text-xs px-2 py-0.5 rounded-full bg-green-50 text-green-700">${entry.status}</span></td>
+            <td class="px-4 py-3 font-medium">${escapeHtml(entry.name)}</td>
+            <td class="px-4 py-3 text-stone-600">${escapeHtml(entry.phone)}</td>
+            <td class="px-4 py-3 text-stone-600">${escapeHtml(entry.date)}</td>
+            <td class="px-4 py-3"><span class="text-xs px-2 py-0.5 rounded-full ${entry.type === 'Pre-Booking' ? 'bg-amber-100 text-amber-800' : entry.type === 'Takeout' ? 'bg-blue-50 text-blue-700' : 'bg-stone-100 text-stone-700'}">${escapeHtml(entry.type)}</span></td>
+            <td class="px-4 py-3"><span class="text-xs px-2 py-0.5 rounded-full ${entry.status === 'Request' ? 'bg-amber-100 text-amber-800' : 'bg-green-50 text-green-700'}">${escapeHtml(entry.status)}</span></td>
           </tr>
         `).join('');
       }
@@ -601,9 +725,10 @@
       function renderExpenses() {
         if (!expenseTableBody) return;
         // Calculate totals
-        const total = expenses.reduce((sum, e) => sum + e.amount, 0);
-        const cashTotal = expenses.filter(e => e.mode === 'Cash').reduce((sum, e) => sum + e.amount, 0);
-        const upiTotal = expenses.filter(e => e.mode === 'UPI' || e.mode === 'Bank Transfer').reduce((sum, e) => sum + e.amount, 0);
+        const todaysExpenses = expenses.filter(expense => expense.date === localDateString());
+        const total = todaysExpenses.reduce((sum, e) => sum + e.amount, 0);
+        const cashTotal = todaysExpenses.filter(e => e.mode === 'Cash').reduce((sum, e) => sum + e.amount, 0);
+        const upiTotal = todaysExpenses.filter(e => e.mode === 'UPI' || e.mode === 'Bank Transfer').reduce((sum, e) => sum + e.amount, 0);
         totalExpenseDisplay.textContent = `₹${total.toLocaleString('en-IN')}`;
         cashExpenseDisplay.textContent = `₹${cashTotal.toLocaleString('en-IN')}`;
         upiExpenseDisplay.textContent = `₹${upiTotal.toLocaleString('en-IN')}`;
@@ -612,7 +737,7 @@
           <tr class="border-t border-stone-200">
             <td class="px-4 py-3 text-stone-600">${exp.date}</td>
             <td class="px-4 py-3 font-medium">${exp.category}</td>
-            <td class="px-4 py-3 text-stone-600">${exp.note}</td>
+            <td class="px-4 py-3 text-stone-600">${escapeHtml(exp.note)}</td>
             <td class="px-4 py-3 font-semibold">₹${exp.amount.toLocaleString('en-IN')}</td>
             <td class="px-4 py-3"><span class="text-xs px-2 py-0.5 rounded-full ${exp.mode === 'Cash' ? 'bg-green-50 text-green-700' : exp.mode === 'UPI' ? 'bg-blue-50 text-blue-700' : 'bg-purple-50 text-purple-700'}">${exp.mode}</span></td>
             <td class="px-4 py-3">
@@ -623,8 +748,8 @@
 
         // Attach delete listeners
         document.querySelectorAll('[data-expense-delete]').forEach(btn => {
-          btn.addEventListener('click', (e) => {
-            const id = e.target.dataset.expenseDelete;
+          btn.addEventListener('click', () => {
+            const id = btn.dataset.expenseDelete;
             expenses = expenses.filter(exp => exp.id !== id);
             renderExpenses();
           });
@@ -637,7 +762,7 @@
         const phone = document.getElementById('walkinPhone').value.trim();
         const type = document.getElementById('walkinType').value;
         if (!name || !phone) return alert('Please enter name and phone');
-        const today = new Date().toISOString().slice(0, 10);
+        const today = localDateString();
         visitLog.push({ name, phone, date: today, type, status: 'Completed' });
         renderCustomerVisitLog();
         document.getElementById('walkinName').value = '';
@@ -647,7 +772,7 @@
       // ---------- ADD EXPENSE ----------
       document.getElementById('expenseForm')?.addEventListener('submit', (e) => {
         e.preventDefault();
-        const date = document.getElementById('expenseDate').value || new Date().toISOString().slice(0, 10);
+        const date = document.getElementById('expenseDate').value || localDateString();
         const category = document.getElementById('expenseCategory').value;
         const note = document.getElementById('expenseNote').value.trim() || '—';
         const amount = parseFloat(document.getElementById('expenseAmount').value);
@@ -664,6 +789,10 @@
       function showCustomerView() {
         customerView.classList.remove('hidden');
         adminView.classList.add('hidden');
+        document.getElementById('navLinks').classList.remove('is-hidden');
+        document.getElementById('mobileMenuBtn').classList.remove('hidden');
+        viewCustomerBtn.setAttribute('aria-pressed', 'true');
+        viewAdminBtn.setAttribute('aria-pressed', 'false');
         viewCustomerBtn.classList.add('bg-white', 'shadow-sm', 'text-stone-800');
         viewCustomerBtn.classList.remove('text-stone-600');
         viewAdminBtn.classList.remove('bg-white', 'shadow-sm', 'text-stone-800');
@@ -674,6 +803,11 @@
       function showAdminView() {
         customerView.classList.add('hidden');
         adminView.classList.remove('hidden');
+        document.getElementById('navLinks').classList.add('is-hidden');
+        document.getElementById('mobileNavLinks').classList.add('hidden');
+        document.getElementById('mobileMenuBtn').classList.add('hidden');
+        viewCustomerBtn.setAttribute('aria-pressed', 'false');
+        viewAdminBtn.setAttribute('aria-pressed', 'true');
         viewAdminBtn.classList.add('bg-white', 'shadow-sm', 'text-stone-800');
         viewAdminBtn.classList.remove('text-stone-600');
         viewCustomerBtn.classList.remove('bg-white', 'shadow-sm', 'text-stone-800');
@@ -687,32 +821,77 @@
       viewCustomerBtn?.addEventListener('click', showCustomerView);
       viewAdminBtn?.addEventListener('click', showAdminView);
 
+      menuSearch?.addEventListener('input', () => {
+        menuSearchTerm = menuSearch.value.trim();
+        renderCustomerMenu(document.querySelector('.cat-tab.active')?.dataset.category || 'all');
+      });
+      vegFilterBtn?.addEventListener('click', () => {
+        vegetarianOnly = !vegetarianOnly;
+        vegFilterBtn.setAttribute('aria-pressed', String(vegetarianOnly));
+        vegFilterBtn.classList.toggle('border-green-700', vegetarianOnly);
+        vegFilterBtn.classList.toggle('bg-green-50', vegetarianOnly);
+        renderCustomerMenu(document.querySelector('.cat-tab.active')?.dataset.category || 'all');
+      });
+
+      const mobileMenuBtn = document.getElementById('mobileMenuBtn');
+      const mobileNavLinks = document.getElementById('mobileNavLinks');
+      mobileMenuBtn?.addEventListener('click', () => {
+        const isExpanded = mobileMenuBtn.getAttribute('aria-expanded') === 'true';
+        mobileMenuBtn.setAttribute('aria-expanded', String(!isExpanded));
+        mobileMenuBtn.setAttribute('aria-label', isExpanded ? 'Open navigation' : 'Close navigation');
+        mobileNavLinks.classList.toggle('hidden', isExpanded);
+        mobileNavLinks.classList.toggle('flex', !isExpanded);
+      });
+      mobileNavLinks?.querySelectorAll('a').forEach(link => {
+        link.addEventListener('click', () => {
+          mobileNavLinks.classList.add('hidden');
+          mobileNavLinks.classList.remove('flex');
+          mobileMenuBtn.setAttribute('aria-expanded', 'false');
+          mobileMenuBtn.setAttribute('aria-label', 'Open navigation');
+        });
+      });
+
       // ---------- CATEGORY TABS ----------
       categoryTabs.forEach(tab => {
         tab.addEventListener('click', () => {
-          categoryTabs.forEach(t => t.classList.remove('active', 'bg-amber-600', 'text-white', 'border-amber-600'));
+          categoryTabs.forEach(t => {
+            t.classList.remove('active', 'bg-amber-600', 'text-white', 'border-amber-600');
+            t.setAttribute('aria-pressed', 'false');
+          });
           tab.classList.add('active', 'bg-amber-600', 'text-white', 'border-amber-600');
+          tab.setAttribute('aria-pressed', 'true');
           renderCustomerMenu(tab.dataset.category);
         });
       });
 
       // ---------- PRE-BOOK MODAL ----------
-      openPreBookModalBtn?.addEventListener('click', () => {
+      let bookingTrigger = null;
+      function openBookingModal() {
+        bookingTrigger = document.activeElement;
         preBookModal.classList.remove('hidden');
         bookingReceipt.classList.add('hidden');
         preBookForm.classList.remove('hidden');
-      });
-      closePreBookModal?.addEventListener('click', () => {
+        document.getElementById('guestName').focus();
+      }
+      function closeBookingModal() {
         preBookModal.classList.add('hidden');
         preBookForm.classList.remove('hidden');
         bookingReceipt.classList.add('hidden');
+        bookingTrigger?.focus();
+        bookingTrigger = null;
+      }
+      openPreBookModalBtn?.addEventListener('click', openBookingModal);
+      document.getElementById('visitBookBtn')?.addEventListener('click', openBookingModal);
+      closePreBookModal?.addEventListener('click', closeBookingModal);
+      document.addEventListener('keydown', event => {
+        if (event.key === 'Escape' && !preBookModal.classList.contains('hidden')) {
+          closeBookingModal();
+        }
       });
       // Close on overlay click
       preBookModal?.addEventListener('click', (e) => {
         if (e.target === preBookModal) {
-          preBookModal.classList.add('hidden');
-          preBookForm.classList.remove('hidden');
-          bookingReceipt.classList.add('hidden');
+          closeBookingModal();
         }
       });
 
@@ -725,24 +904,26 @@
         const guests = document.getElementById('guestCount').value;
         const seating = document.getElementById('seatingPref').value;
 
-        if (!name || !phone || !date) return alert('Please fill all required fields');
+        if (!name || !phone || !preBookForm.reportValidity()) {
+          if (!name || !phone) alert('Please enter your name and phone number.');
+          return;
+        }
 
-        // Add to visit log (Pre-Booking)
+        // Record the request in this browser demo; no live reservation is made.
         visitLog.push({
           name: name,
           phone: phone,
           date: date,
           type: 'Pre-Booking',
-          status: 'Confirmed'
+          status: 'Request'
         });
 
         // Show receipt
         preBookForm.classList.add('hidden');
         bookingReceipt.classList.remove('hidden');
         receiptDetails.innerHTML = `
-          <strong>${name}</strong> • ${phone}<br>
-          ${date} • ${time} • ${guests} guests • ${seating}<br>
-          <span class="text-xs">Token ₹200 paid (demo). Show this at counter.</span>
+          <strong>${escapeHtml(name)}</strong> • ${escapeHtml(phone)}<br>
+          ${escapeHtml(date)} • ${escapeHtml(time)} • ${escapeHtml(guests)} guests • ${escapeHtml(seating)}
         `;
         // Re-render customer log if admin visible? If admin is hidden, we'll re-render when switching.
         // But also can update now if admin is visible (unlikely while modal open, but safe)
@@ -770,11 +951,26 @@
       // ---------- INITIAL RENDERS ----------
       renderCustomerMenu('all');
       // Set default expense date to today
-      const today = new Date().toISOString().slice(0, 10);
+      const today = localDateString();
       const expenseDateInput = document.getElementById('expenseDate');
-      if (expenseDateInput) expenseDateInput.value = today;
+      if (expenseDateInput) {
+        expenseDateInput.value = today;
+        expenseDateInput.max = today;
+      }
       const guestDateInput = document.getElementById('guestDate');
-      if (guestDateInput) guestDateInput.value = today;
+      if (guestDateInput) {
+        guestDateInput.value = today;
+        guestDateInput.min = today;
+      }
+      const currentHour = new Date().getHours();
+      const openingStatus = document.getElementById('openingStatus');
+      if (currentHour < 9 || currentHour >= 23) {
+        openingStatus.classList.replace('bg-green-100', 'bg-stone-100');
+        openingStatus.classList.replace('text-green-800', 'text-stone-700');
+        openingStatus.innerHTML = '<span class="w-2 h-2 bg-stone-500 rounded-full"></span> Closed now · Open daily 9:00 AM – 11:00 PM';
+      } else {
+        openingStatus.innerHTML = '<span class="w-2 h-2 bg-green-600 rounded-full animate-pulse"></span> Open now · Closes at 11:00 PM';
+      }
 
       // Initial renders for admin (even if hidden, data prepared)
       renderAdminMenuList();
