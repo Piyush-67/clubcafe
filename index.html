@@ -1,0 +1,789 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes">
+  <title>The Club Cafe — A Unit of TCG | Giridih</title>
+  <!-- Tailwind via CDN + custom base -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Plus Jakarta Sans (modern clean) -->
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <!-- Font Awesome Icons for quick icons (optional) -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <style>
+    /* Custom colors + base typography */
+    body {
+      font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+      background-color: #FAF8F5;
+      color: #1C1917;
+      scroll-behavior: smooth;
+    }
+    /* Amber accent classes */
+    .bg-amber-accent { background-color: #D97706; }
+    .bg-amber-dark { background-color: #B45309; }
+    .text-amber-accent { color: #D97706; }
+    .border-amber-accent { border-color: #D97706; }
+    .ring-amber-accent { --tw-ring-color: #D97706; }
+    /* card shadow subtle */
+    .card-shadow { box-shadow: 0 4px 20px rgba(0, 0, 0, 0.04), 0 1px 2px rgba(0, 0, 0, 0.03); }
+    /* toggle switch custom */
+    .toggle-checkbox:checked {
+      right: 0;
+      border-color: #D97706;
+    }
+    .toggle-checkbox:checked + .toggle-label {
+      background-color: #D97706;
+    }
+    .toggle-checkbox {
+      right: 0;
+      z-index: 1;
+      border-color: #e5e7eb;
+      transition: all 0.3s;
+    }
+    .toggle-label {
+      background-color: #e5e7eb;
+      transition: all 0.3s;
+    }
+    /* sold out gray overlay */
+    .sold-out-item {
+      opacity: 0.65;
+      filter: grayscale(0.5);
+      pointer-events: none; /* prevent interactions on customer side if needed, but we still show */
+    }
+    .sold-out-item .badge-soldout {
+      display: inline-block;
+    }
+    /* category tab active */
+    .cat-tab.active {
+      background-color: #D97706;
+      color: white;
+      border-color: #D97706;
+    }
+    /* modal overlay */
+    .modal-overlay {
+      background-color: rgba(0, 0, 0, 0.5);
+      backdrop-filter: blur(2px);
+    }
+    /* admin tab active */
+    .admin-tab.active {
+      border-bottom: 3px solid #D97706;
+      color: #D97706;
+      font-weight: 700;
+    }
+    /* smooth scroll offset for sticky nav */
+    html {
+      scroll-padding-top: 80px;
+    }
+  </style>
+</head>
+<body class="min-h-screen antialiased">
+
+  <!-- ========== GLOBAL TOP NAV (Customer/Admin Toggle) ========== -->
+  <nav class="sticky top-0 z-50 bg-[#FAF8F5]/95 backdrop-blur-sm border-b border-stone-200 px-4 py-3 flex items-center justify-between">
+    <div class="flex items-center gap-2">
+      <span class="font-bold text-xl tracking-tight text-stone-800">The Club Cafe</span>
+      <span class="hidden sm:inline-block text-xs font-medium bg-amber-100 text-amber-800 px-2 py-1 rounded-full">By TCG</span>
+    </div>
+    <!-- View toggle: Customer | Owner Demo -->
+    <div class="flex items-center bg-stone-200/70 rounded-full p-1">
+      <button id="viewCustomerBtn" class="px-3 py-1.5 text-sm font-semibold rounded-full bg-white shadow-sm text-stone-800 transition-all">Customer View</button>
+      <button id="viewAdminBtn" class="px-3 py-1.5 text-sm font-semibold rounded-full text-stone-600 hover:text-stone-800 transition-all">Owner / Admin Demo</button>
+    </div>
+  </nav>
+
+  <!-- ========== CUSTOMER VIEW SECTION (default visible) ========== -->
+  <main id="customerView" class="block">
+
+    <!-- HERO SECTION -->
+    <section class="relative overflow-hidden px-4 pt-6 pb-10 md:pb-16">
+      <div class="max-w-6xl mx-auto flex flex-col md:flex-row items-center gap-8">
+        <!-- Left text -->
+        <div class="flex-1 text-center md:text-left space-y-4">
+          <!-- brand lockup -->
+          <div class="flex flex-wrap items-center justify-center md:justify-start gap-2">
+            <h1 class="text-4xl md:text-5xl font-extrabold tracking-tight text-stone-900">The Club Cafe</h1>
+            <span class="bg-amber-100 text-amber-800 text-xs font-semibold px-3 py-1 rounded-full whitespace-nowrap">By TCG — The Club Giridihwala</span>
+          </div>
+          <!-- tagline -->
+          <p class="text-xl md:text-2xl font-medium text-stone-700 max-w-xl leading-snug">
+            Giridih’s Rooftop Spot for Breakfast, Brunch, Evening Bites & Live Music.
+          </p>
+          <!-- status pill + location -->
+          <div class="flex flex-wrap items-center justify-center md:justify-start gap-3 pt-1">
+            <span class="inline-flex items-center gap-1.5 bg-green-100 text-green-800 text-sm font-medium px-3 py-1.5 rounded-full">
+              <span class="w-2 h-2 bg-green-600 rounded-full animate-pulse"></span> Open Now • 9:00 AM – 11:00 PM
+            </span>
+            <span class="inline-flex items-center gap-1.5 bg-stone-100 text-stone-700 text-sm font-medium px-3 py-1.5 rounded-full">
+              <i class="fas fa-map-pin text-amber-600"></i> Harichak, Giridih, Jharkhand
+            </span>
+          </div>
+          <!-- CTAs -->
+          <div class="flex flex-wrap items-center justify-center md:justify-start gap-3 pt-4">
+            <a href="#menuSection" class="bg-amber-600 hover:bg-amber-700 text-white font-semibold px-6 py-3 rounded-full shadow-md transition-all text-sm md:text-base">
+              Explore Live Menu
+            </a>
+            <button id="openPreBookModalBtn" class="border border-stone-300 bg-white hover:bg-stone-50 text-stone-800 font-semibold px-6 py-3 rounded-full shadow-sm transition-all text-sm md:text-base">
+              Pre-Book Rooftop Table
+            </button>
+          </div>
+        </div>
+        <!-- Right: Hero image placeholder (golden hour rooftop) -->
+        <div class="flex-1 w-full max-w-md md:max-w-lg">
+          <div class="aspect-[4/3] rounded-2xl bg-gradient-to-br from-amber-100 via-amber-200 to-amber-300 shadow-lg flex items-center justify-center text-amber-800/70 p-4 border border-amber-200">
+            <div class="text-center">
+              <i class="fas fa-sun text-5xl mb-3 text-amber-600"></i>
+              <p class="font-medium text-amber-800">Golden hour rooftop dining</p>
+              <p class="text-xs mt-1 opacity-70">(imagine string lights, warm glow, city view)</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- QUICK ACTION BAR -->
+    <section class="px-4 -mt-2 mb-8">
+      <div class="max-w-4xl mx-auto grid grid-cols-3 gap-3">
+        <a href="tel:+919876543210" class="bg-white border border-stone-200 rounded-2xl py-4 px-2 text-center card-shadow hover:shadow-md transition-all flex flex-col items-center gap-1">
+          <i class="fas fa-phone-alt text-amber-600 text-xl"></i>
+          <span class="font-semibold text-sm">Call Counter</span>
+          <span class="text-xs text-stone-500 truncate w-full">+91 98765 43210</span>
+        </a>
+        <a href="https://wa.me/919876543210?text=Hi%20The%20Club%20Cafe%2C%20I%27d%20like%20to%20enquire%20about%20table%20availability." target="_blank" rel="noopener" class="bg-white border border-stone-200 rounded-2xl py-4 px-2 text-center card-shadow hover:shadow-md transition-all flex flex-col items-center gap-1">
+          <i class="fab fa-whatsapp text-green-600 text-xl"></i>
+          <span class="font-semibold text-sm">WhatsApp Us</span>
+          <span class="text-xs text-stone-500 truncate w-full">quick enquiry</span>
+        </a>
+        <a href="https://maps.google.com/?q=Harichak,Giridih,Jharkhand" target="_blank" rel="noopener" class="bg-white border border-stone-200 rounded-2xl py-4 px-2 text-center card-shadow hover:shadow-md transition-all flex flex-col items-center gap-1">
+          <i class="fas fa-directions text-amber-600 text-xl"></i>
+          <span class="font-semibold text-sm">Get Directions</span>
+          <span class="text-xs text-stone-500 truncate w-full">Harichak, Giridih</span>
+        </a>
+      </div>
+    </section>
+
+    <!-- LIVE QR DIGITAL MENU -->
+    <section id="menuSection" class="px-4 py-8 bg-white/60 rounded-3xl mx-4 my-4 shadow-sm border border-stone-200">
+      <div class="max-w-6xl mx-auto">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6">
+          <h2 class="text-2xl font-bold tracking-tight flex items-center gap-2">
+            <i class="fas fa-qrcode text-amber-600"></i> Live QR Digital Menu
+          </h2>
+          <!-- filter tabs -->
+          <div class="flex flex-wrap gap-2" id="categoryTabs">
+            <button data-category="all" class="cat-tab active px-4 py-1.5 rounded-full border border-stone-300 text-sm font-medium transition-all bg-amber-600 text-white border-amber-600">All</button>
+            <button data-category="breakfast" class="cat-tab px-4 py-1.5 rounded-full border border-stone-300 text-sm font-medium transition-all">Breakfast</button>
+            <button data-category="brunch" class="cat-tab px-4 py-1.5 rounded-full border border-stone-300 text-sm font-medium transition-all">Brunch</button>
+            <button data-category="evening" class="cat-tab px-4 py-1.5 rounded-full border border-stone-300 text-sm font-medium transition-all">Evening Bites</button>
+            <button data-category="beverages" class="cat-tab px-4 py-1.5 rounded-full border border-stone-300 text-sm font-medium transition-all">Beverages</button>
+          </div>
+        </div>
+
+        <!-- Menu items grid (dynamic via JS) -->
+        <div id="menuGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-5">
+          <!-- populated by JS -->
+        </div>
+        <p class="text-xs text-stone-500 mt-6 text-center">* Dine-in & takeout available. No online checkout — billing at counter.</p>
+      </div>
+    </section>
+
+    <!-- PRE-BOOKING MODAL (triggered by button, also can be opened via "Pre-Book Rooftop Table") -->
+    <div id="preBookModal" class="fixed inset-0 z-50 flex items-center justify-center p-4 modal-overlay hidden">
+      <div class="bg-white rounded-3xl max-w-lg w-full max-h-[90vh] overflow-y-auto p-6 card-shadow relative">
+        <button id="closePreBookModal" class="absolute top-4 right-4 text-stone-500 hover:text-stone-800 text-2xl">&times;</button>
+        <h3 class="text-2xl font-bold mb-1">Pre-Book Rooftop Table</h3>
+        <p class="text-sm text-stone-500 mb-4">Optional token advance to secure your spot.</p>
+        <!-- form -->
+        <form id="preBookForm" class="space-y-4">
+          <div>
+            <label class="block text-sm font-medium mb-1">Guest Name</label>
+            <input type="text" id="guestName" required class="w-full border border-stone-300 rounded-xl px-4 py-2.5 focus:ring-2 focus:ring-amber-500 focus:border-transparent" placeholder="e.g. Rohan Kumar">
+          </div>
+          <div>
+            <label class="block text-sm font-medium mb-1">Phone Number</label>
+            <input type="tel" id="guestPhone" required class="w-full border border-stone-300 rounded-xl px-4 py-2.5 focus:ring-2 focus:ring-amber-500" placeholder="10-digit mobile">
+          </div>
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-sm font-medium mb-1">Date</label>
+              <input type="date" id="guestDate" required class="w-full border border-stone-300 rounded-xl px-4 py-2.5">
+            </div>
+            <div>
+              <label class="block text-sm font-medium mb-1">Time Slot</label>
+              <select id="guestTime" class="w-full border border-stone-300 rounded-xl px-4 py-2.5 bg-white">
+                <option>12:00 PM – 1:30 PM</option>
+                <option>1:30 PM – 3:00 PM</option>
+                <option>3:00 PM – 4:30 PM</option>
+                <option>5:00 PM – 6:30 PM</option>
+                <option>7:00 PM – 8:30 PM</option>
+                <option>8:30 PM – 10:00 PM</option>
+              </select>
+            </div>
+          </div>
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-sm font-medium mb-1">Guests Count</label>
+              <input type="number" id="guestCount" min="1" max="12" value="2" class="w-full border border-stone-300 rounded-xl px-4 py-2.5">
+            </div>
+            <div>
+              <label class="block text-sm font-medium mb-1">Seating</label>
+              <select id="seatingPref" class="w-full border border-stone-300 rounded-xl px-4 py-2.5 bg-white">
+                <option>Rooftop</option>
+                <option>Indoor</option>
+              </select>
+            </div>
+          </div>
+          <div class="bg-amber-50 border border-amber-200 rounded-xl p-3 text-sm">
+            <span class="font-semibold text-amber-800">Token Advance: ₹200</span>
+            <span class="text-stone-600"> (Adjusted in final bill at the counter)</span>
+          </div>
+          <button type="submit" class="w-full bg-amber-600 hover:bg-amber-700 text-white font-semibold py-3 rounded-xl transition-all">
+            Confirm & Pay Token (Demo)
+          </button>
+        </form>
+        <!-- Receipt area (hidden initially) -->
+        <div id="bookingReceipt" class="hidden mt-4 p-4 bg-green-50 border border-green-200 rounded-xl text-sm">
+          <p class="font-bold text-green-800">✅ Booking Confirmed (Demo)</p>
+          <p id="receiptDetails" class="text-stone-700 mt-1"></p>
+          <p class="text-xs text-stone-500 mt-2">Token ₹200 adjusted in final bill.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- TCG FUTURE PREVIEW (3 cards) -->
+    <section class="px-4 py-10">
+      <div class="max-w-5xl mx-auto">
+        <h3 class="text-center text-sm font-semibold tracking-wider uppercase text-stone-500 mb-6">Coming Soon under TCG</h3>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div class="bg-white border border-stone-200 rounded-2xl p-6 text-center card-shadow">
+            <i class="fas fa-id-card text-3xl text-amber-500 mb-3"></i>
+            <h4 class="font-bold text-lg">Memberships</h4>
+            <p class="text-stone-500 text-sm mt-1">Coming Soon</p>
+          </div>
+          <div class="bg-white border border-stone-200 rounded-2xl p-6 text-center card-shadow">
+            <i class="fas fa-calendar-alt text-3xl text-amber-500 mb-3"></i>
+            <h4 class="font-bold text-lg">Private Events</h4>
+            <p class="text-stone-500 text-sm mt-1">Coming Soon</p>
+          </div>
+          <div class="bg-white border border-stone-200 rounded-2xl p-6 text-center card-shadow">
+            <i class="fas fa-swimmer text-3xl text-amber-500 mb-3"></i>
+            <h4 class="font-bold text-lg">Swimming Pool</h4>
+            <p class="text-stone-500 text-sm mt-1">Coming Soon</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- FOOTER -->
+    <footer class="px-4 py-8 border-t border-stone-200 text-center text-sm text-stone-500 mt-6">
+      <p class="font-medium text-stone-700">The Club Cafe — A Unit of TCG (The Club Giridihwala)</p>
+      <p class="mt-1">Harichak, Giridih, Jharkhand • Daily 9:00 AM – 11:00 PM</p>
+      <p class="mt-1">Instagram: @theclubcafe_giridih (placeholder)</p>
+      <p class="mt-3 text-xs opacity-70">Powered by Custom Hospitality Software — Demo Build.</p>
+    </footer>
+  </main>
+
+  <!-- ========== OWNER / ADMIN DEMO PANEL (hidden by default) ========== -->
+  <main id="adminView" class="hidden px-4 py-6 max-w-6xl mx-auto">
+    <div class="flex items-center justify-between mb-6">
+      <h2 class="text-2xl font-bold">Owner / Admin Demo</h2>
+      <span class="text-xs bg-amber-100 text-amber-800 px-3 py-1 rounded-full">Live demo — changes reflect instantly</span>
+    </div>
+    <!-- admin tabs -->
+    <div class="flex border-b border-stone-200 mb-6 gap-6">
+      <button data-admin-tab="menu" class="admin-tab active pb-2 text-base font-semibold text-amber-600 border-b-3 border-amber-600">Live Menu Toggle</button>
+      <button data-admin-tab="customers" class="admin-tab pb-2 text-base font-medium text-stone-600 hover:text-stone-900">Customer Visit Log</button>
+      <button data-admin-tab="expenses" class="admin-tab pb-2 text-base font-medium text-stone-600 hover:text-stone-900">Daily Expense Ledger</button>
+    </div>
+
+    <!-- TAB 1: MENU AVAILABILITY TOGGLE -->
+    <div id="adminMenuTab" class="admin-tab-content block">
+      <div class="bg-amber-50 border border-amber-200 rounded-xl p-3 mb-4 text-sm text-amber-800">
+        <i class="fas fa-info-circle mr-1"></i> Toggle any item below, then switch back to Customer View to see the live menu update instantly.
+      </div>
+      <div id="adminMenuList" class="space-y-3">
+        <!-- populated by JS -->
+      </div>
+    </div>
+
+    <!-- TAB 2: CUSTOMER VISIT LOG -->
+    <div id="adminCustomersTab" class="admin-tab-content hidden">
+      <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+        <h3 class="text-lg font-semibold">Digital Customer Visit Log</h3>
+        <!-- quick add walk-in form -->
+        <div class="flex flex-wrap items-center gap-2 bg-stone-50 p-2 rounded-xl border border-stone-200">
+          <input type="text" id="walkinName" placeholder="Name" class="border border-stone-300 rounded-lg px-3 py-1.5 text-sm w-32">
+          <input type="tel" id="walkinPhone" placeholder="Phone" class="border border-stone-300 rounded-lg px-3 py-1.5 text-sm w-32">
+          <select id="walkinType" class="border border-stone-300 rounded-lg px-3 py-1.5 text-sm bg-white">
+            <option>Dine-in</option>
+            <option>Takeout</option>
+          </select>
+          <button id="addWalkinBtn" class="bg-amber-600 hover:bg-amber-700 text-white text-sm font-medium px-4 py-1.5 rounded-lg">+ Add Walk-in</button>
+        </div>
+      </div>
+      <div class="overflow-x-auto rounded-xl border border-stone-200">
+        <table class="min-w-full bg-white text-sm">
+          <thead class="bg-stone-100">
+            <tr>
+              <th class="text-left px-4 py-3 font-semibold">Name</th>
+              <th class="text-left px-4 py-3 font-semibold">Phone</th>
+              <th class="text-left px-4 py-3 font-semibold">Visit Date</th>
+              <th class="text-left px-4 py-3 font-semibold">Type</th>
+              <th class="text-left px-4 py-3 font-semibold">Status</th>
+            </tr>
+          </thead>
+          <tbody id="customerTableBody">
+            <!-- populated by JS -->
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- TAB 3: DAILY EXPENSE LEDGER -->
+    <div id="adminExpensesTab" class="admin-tab-content hidden">
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+        <div class="bg-white border border-stone-200 rounded-2xl p-4 card-shadow">
+          <p class="text-xs text-stone-500">Today's Total Expense</p>
+          <p id="totalExpenseDisplay" class="text-2xl font-bold text-amber-700">₹0</p>
+        </div>
+        <div class="bg-white border border-stone-200 rounded-2xl p-4 card-shadow">
+          <p class="text-xs text-stone-500">Cash Outflow</p>
+          <p id="cashExpenseDisplay" class="text-xl font-bold text-stone-800">₹0</p>
+        </div>
+        <div class="bg-white border border-stone-200 rounded-2xl p-4 card-shadow">
+          <p class="text-xs text-stone-500">UPI / Bank Outflow</p>
+          <p id="upiExpenseDisplay" class="text-xl font-bold text-stone-800">₹0</p>
+        </div>
+      </div>
+
+      <!-- add expense form -->
+      <div class="bg-stone-50 border border-stone-200 rounded-2xl p-4 mb-6">
+        <h4 class="font-semibold mb-3">+ Add Expense</h4>
+        <form id="expenseForm" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 items-end">
+          <div>
+            <label class="block text-xs font-medium text-stone-500">Date</label>
+            <input type="date" id="expenseDate" class="w-full border border-stone-300 rounded-lg px-3 py-2 text-sm">
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-stone-500">Category</label>
+            <select id="expenseCategory" class="w-full border border-stone-300 rounded-lg px-3 py-2 text-sm bg-white">
+              <option>Raw Materials / Groceries</option>
+              <option>Packaging</option>
+              <option>Gas / Electricity</option>
+              <option>Live Music Artist</option>
+              <option>Staff Advance</option>
+              <option>Maintenance / Misc</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-stone-500">Note</label>
+            <input type="text" id="expenseNote" placeholder="Description" class="w-full border border-stone-300 rounded-lg px-3 py-2 text-sm">
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-stone-500">Amount (₹)</label>
+            <input type="number" id="expenseAmount" min="1" step="1" class="w-full border border-stone-300 rounded-lg px-3 py-2 text-sm">
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-stone-500">Payment Mode</label>
+            <select id="expenseMode" class="w-full border border-stone-300 rounded-lg px-3 py-2 text-sm bg-white">
+              <option>Cash</option>
+              <option>UPI</option>
+              <option>Bank Transfer</option>
+            </select>
+          </div>
+          <div class="sm:col-span-2 lg:col-span-5">
+            <button type="submit" class="bg-amber-600 hover:bg-amber-700 text-white font-semibold px-6 py-2 rounded-lg text-sm">Add Expense</button>
+          </div>
+        </form>
+      </div>
+
+      <!-- expense table -->
+      <div class="overflow-x-auto rounded-xl border border-stone-200">
+        <table class="min-w-full bg-white text-sm">
+          <thead class="bg-stone-100">
+            <tr>
+              <th class="text-left px-4 py-3 font-semibold">Date</th>
+              <th class="text-left px-4 py-3 font-semibold">Category</th>
+              <th class="text-left px-4 py-3 font-semibold">Note</th>
+              <th class="text-left px-4 py-3 font-semibold">Amount (₹)</th>
+              <th class="text-left px-4 py-3 font-semibold">Mode</th>
+              <th class="text-left px-4 py-3 font-semibold"></th>
+            </tr>
+          </thead>
+          <tbody id="expenseTableBody">
+            <!-- populated by JS -->
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </main>
+
+  <!-- ========== JAVASCRIPT ========== -->
+  <script>
+    (function() {
+      // ---------- SHARED DATA (menu items) ----------
+      const menuItems = [
+        { id: 1, name: 'Classic Eggs Benedict', category: 'breakfast', price: 349, veg: false, desc: 'Poached eggs, hollandaise, toasted muffin', tags: ['Dine-in', 'Takeout'], available: true },
+        { id: 2, name: 'Avocado Toast', category: 'breakfast', price: 299, veg: true, desc: 'Sourdough, smashed avocado, cherry tomatoes', tags: ['Dine-in', 'Takeout'], available: true },
+        { id: 3, name: 'Masala Omelette', category: 'breakfast', price: 199, veg: false, desc: 'Three eggs, onion, chilli, coriander', tags: ['Dine-in', 'Takeout'], available: true },
+        { id: 4, name: 'Belgian Waffles', category: 'brunch', price: 329, veg: true, desc: 'Maple syrup, berries, whipped cream', tags: ['Dine-in'], available: true },
+        { id: 5, name: 'Grilled Chicken Sandwich', category: 'brunch', price: 379, veg: false, desc: 'Herb mayo, lettuce, tomato, fries', tags: ['Dine-in', 'Takeout'], available: true },
+        { id: 6, name: 'Paneer Tikka Wrap', category: 'brunch', price: 299, veg: true, desc: 'Smoked paneer, mint chutney, onion', tags: ['Dine-in', 'Takeout'], available: true },
+        { id: 7, name: 'Loaded Nachos', category: 'evening', price: 279, veg: true, desc: 'Cheese, salsa, jalapeños, sour cream', tags: ['Dine-in'], available: true },
+        { id: 8, name: 'Chilli Chicken Dry', category: 'evening', price: 349, veg: false, desc: 'Indo-Chinese, bell peppers, spring onion', tags: ['Dine-in', 'Takeout'], available: true },
+        { id: 9, name: 'Peri Peri Fries', category: 'evening', price: 199, veg: true, desc: 'Crispy fries, peri peri dust', tags: ['Dine-in', 'Takeout'], available: true },
+        { id: 10, name: 'Chicken Wings (6 pcs)', category: 'evening', price: 399, veg: false, desc: 'Honey glazed or spicy buffalo', tags: ['Dine-in'], available: true },
+        { id: 11, name: 'Cold Brew Coffee', category: 'beverages', price: 249, veg: true, desc: 'Slow-steeped 18 hours, smooth', tags: ['Dine-in', 'Takeout'], available: true },
+        { id: 12, name: 'Mango Smoothie', category: 'beverages', price: 229, veg: true, desc: 'Fresh mango, yogurt, honey', tags: ['Dine-in', 'Takeout'], available: true },
+        { id: 13, name: 'Masala Chai', category: 'beverages', price: 99, veg: true, desc: 'Ginger, cardamom, strong brew', tags: ['Dine-in'], available: true },
+        { id: 14, name: 'Fresh Lime Soda', category: 'beverages', price: 129, veg: true, desc: 'Sweet or salted, with mint', tags: ['Dine-in', 'Takeout'], available: true },
+        { id: 15, name: 'Club Special Burger', category: 'brunch', price: 399, veg: false, desc: 'Double patty, cheese, house sauce', tags: ['Dine-in'], available: true },
+        { id: 16, name: 'Quinoa Salad Bowl', category: 'brunch', price: 349, veg: true, desc: 'Quinoa, greens, feta, lemon dressing', tags: ['Dine-in'], available: true }
+      ];
+
+      // ---------- CUSTOMER VISIT LOG (sample + dynamic) ----------
+      let visitLog = [
+        { name: 'Amit Kumar', phone: '9876543210', date: '2025-03-15', type: 'Dine-in', status: 'Completed' },
+        { name: 'Priya Singh', phone: '8765432109', date: '2025-03-15', type: 'Takeout', status: 'Completed' },
+        { name: 'Rahul Verma', phone: '7654321098', date: '2025-03-14', type: 'Dine-in', status: 'Completed' },
+        { name: 'Sneha Raj', phone: '6543210987', date: '2025-03-14', type: 'Pre-Booking', status: 'Confirmed' }
+      ];
+
+      // ---------- EXPENSES (sample) ----------
+      let expenses = [
+        { id: 'e1', date: '2025-03-15', category: 'Raw Materials / Groceries', note: 'Milk & Coffee Beans', amount: 2450, mode: 'UPI' },
+        { id: 'e2', date: '2025-03-15', category: 'Packaging', note: 'Takeaway Boxes', amount: 1200, mode: 'Cash' },
+        { id: 'e3', date: '2025-03-14', category: 'Live Music Artist', note: 'Acoustic Artist Payout', amount: 3500, mode: 'Bank Transfer' },
+        { id: 'e4', date: '2025-03-14', category: 'Gas / Electricity', note: 'Cylinder Refill', amount: 1800, mode: 'Cash' },
+        { id: 'e5', date: '2025-03-13', category: 'Raw Materials / Groceries', note: 'Fresh Vegetables & Fruits', amount: 3200, mode: 'UPI' },
+        { id: 'e6', date: '2025-03-13', category: 'Maintenance / Misc', note: 'Cleaning Supplies', amount: 650, mode: 'Cash' }
+      ];
+
+      // ---------- DOM refs ----------
+      const customerView = document.getElementById('customerView');
+      const adminView = document.getElementById('adminView');
+      const viewCustomerBtn = document.getElementById('viewCustomerBtn');
+      const viewAdminBtn = document.getElementById('viewAdminBtn');
+      const menuGrid = document.getElementById('menuGrid');
+      const categoryTabs = document.querySelectorAll('.cat-tab');
+      const adminMenuList = document.getElementById('adminMenuList');
+      const customerTableBody = document.getElementById('customerTableBody');
+      const expenseTableBody = document.getElementById('expenseTableBody');
+      const totalExpenseDisplay = document.getElementById('totalExpenseDisplay');
+      const cashExpenseDisplay = document.getElementById('cashExpenseDisplay');
+      const upiExpenseDisplay = document.getElementById('upiExpenseDisplay');
+      const adminTabs = document.querySelectorAll('.admin-tab');
+      const adminTabContents = document.querySelectorAll('.admin-tab-content');
+
+      // Modal
+      const preBookModal = document.getElementById('preBookModal');
+      const openPreBookModalBtn = document.getElementById('openPreBookModalBtn');
+      const closePreBookModal = document.getElementById('closePreBookModal');
+      const preBookForm = document.getElementById('preBookForm');
+      const bookingReceipt = document.getElementById('bookingReceipt');
+      const receiptDetails = document.getElementById('receiptDetails');
+
+      // ---------- RENDER CUSTOMER MENU ----------
+      function renderCustomerMenu(filter = 'all') {
+        if (!menuGrid) return;
+        const filtered = filter === 'all' ? menuItems : menuItems.filter(item => item.category === filter);
+        menuGrid.innerHTML = filtered.map(item => {
+          const soldOutClass = !item.available ? 'sold-out-item' : '';
+          return `
+            <div class="bg-white border border-stone-200 rounded-2xl p-4 card-shadow flex flex-col ${soldOutClass} relative">
+              ${!item.available ? '<span class="absolute top-3 right-3 bg-red-100 text-red-700 text-xs font-semibold px-2 py-0.5 rounded-full">Sold Out</span>' : ''}
+              <div class="flex items-start justify-between">
+                <h4 class="font-bold text-base">${item.name}</h4>
+                <span class="text-lg font-bold text-amber-700 ml-2">₹${item.price}</span>
+              </div>
+              <p class="text-xs text-stone-500 mt-1 flex-1">${item.desc}</p>
+              <div class="flex flex-wrap items-center gap-1.5 mt-3">
+                <span class="text-xs px-2 py-0.5 rounded-full ${item.veg ? 'bg-green-50 text-green-700' : 'bg-red-50 text-red-700'}">${item.veg ? '🟢 Veg' : '🔴 Non-veg'}</span>
+                ${item.tags.map(tag => `<span class="text-xs bg-stone-100 text-stone-600 px-2 py-0.5 rounded-full">${tag}</span>`).join('')}
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      // ---------- RENDER ADMIN MENU TOGGLE LIST ----------
+      function renderAdminMenuList() {
+        if (!adminMenuList) return;
+        adminMenuList.innerHTML = menuItems.map(item => `
+          <div class="flex items-center justify-between bg-white border border-stone-200 rounded-xl p-4">
+            <div class="flex-1">
+              <div class="flex items-center gap-2">
+                <span class="font-semibold">${item.name}</span>
+                <span class="text-xs px-2 py-0.5 rounded-full ${item.veg ? 'bg-green-50 text-green-700' : 'bg-red-50 text-red-700'}">${item.veg ? 'Veg' : 'Non-veg'}</span>
+              </div>
+              <div class="flex items-center gap-3 mt-1">
+                <span class="text-xs text-stone-500">${item.category}</span>
+                <span class="text-sm font-medium">₹<span class="item-price-display">${item.price}</span></span>
+              </div>
+            </div>
+            <div class="flex items-center gap-4">
+              <!-- price edit inline -->
+              <div class="flex items-center gap-1">
+                <input type="number" id="priceInput-${item.id}" value="${item.price}" class="w-20 border border-stone-300 rounded-lg px-2 py-1 text-sm" min="1" step="1">
+                <button data-price-save="${item.id}" class="bg-amber-600 text-white text-xs px-2 py-1.5 rounded-lg hover:bg-amber-700">Save</button>
+              </div>
+              <!-- toggle switch -->
+              <label class="flex items-center cursor-pointer">
+                <div class="relative">
+                  <input type="checkbox" id="toggle-${item.id}" class="toggle-checkbox absolute block w-6 h-6 rounded-full bg-white border-4 appearance-none cursor-pointer" ${item.available ? 'checked' : ''} data-toggle-id="${item.id}">
+                  <div class="toggle-label block overflow-hidden h-6 rounded-full bg-stone-300"></div>
+                </div>
+                <span class="ml-2 text-sm font-medium ${item.available ? 'text-green-700' : 'text-red-600'}" id="statusLabel-${item.id}">${item.available ? 'Available' : 'Sold Out'}</span>
+              </label>
+            </div>
+          </div>
+        `).join('');
+
+        // Attach toggle listeners
+        document.querySelectorAll('[data-toggle-id]').forEach(checkbox => {
+          checkbox.addEventListener('change', (e) => {
+            const id = parseInt(e.target.dataset.toggleId);
+            const item = menuItems.find(i => i.id === id);
+            if (item) {
+              item.available = e.target.checked;
+              // Update status label
+              const label = document.getElementById(`statusLabel-${id}`);
+              if (label) {
+                label.textContent = item.available ? 'Available' : 'Sold Out';
+                label.className = `ml-2 text-sm font-medium ${item.available ? 'text-green-700' : 'text-red-600'}`;
+              }
+              // Re-render customer menu if currently visible? We'll re-render on switching view, but also can update live now.
+              // For simplicity, update customer menu instantly if it's visible.
+              if (!customerView.classList.contains('hidden')) {
+                renderCustomerMenu(document.querySelector('.cat-tab.active')?.dataset.category || 'all');
+              }
+            }
+          });
+        });
+
+        // Attach price save listeners
+        document.querySelectorAll('[data-price-save]').forEach(btn => {
+          btn.addEventListener('click', (e) => {
+            const id = parseInt(e.target.dataset.priceSave);
+            const item = menuItems.find(i => i.id === id);
+            const input = document.getElementById(`priceInput-${id}`);
+            if (item && input) {
+              const newPrice = parseInt(input.value);
+              if (!isNaN(newPrice) && newPrice > 0) {
+                item.price = newPrice;
+                // Update price display in admin list
+                const priceSpan = btn.closest('.flex-1').querySelector('.item-price-display');
+                if (priceSpan) priceSpan.textContent = newPrice;
+                // Update customer menu if visible
+                if (!customerView.classList.contains('hidden')) {
+                  renderCustomerMenu(document.querySelector('.cat-tab.active')?.dataset.category || 'all');
+                }
+              }
+            }
+          });
+        });
+      }
+
+      // ---------- RENDER CUSTOMER VISIT LOG TABLE ----------
+      function renderCustomerVisitLog() {
+        if (!customerTableBody) return;
+        customerTableBody.innerHTML = visitLog.map(entry => `
+          <tr class="border-t border-stone-200">
+            <td class="px-4 py-3 font-medium">${entry.name}</td>
+            <td class="px-4 py-3 text-stone-600">${entry.phone}</td>
+            <td class="px-4 py-3 text-stone-600">${entry.date}</td>
+            <td class="px-4 py-3"><span class="text-xs px-2 py-0.5 rounded-full ${entry.type === 'Pre-Booking' ? 'bg-amber-100 text-amber-800' : entry.type === 'Takeout' ? 'bg-blue-50 text-blue-700' : 'bg-stone-100 text-stone-700'}">${entry.type}</span></td>
+            <td class="px-4 py-3"><span class="text-xs px-2 py-0.5 rounded-full bg-green-50 text-green-700">${entry.status}</span></td>
+          </tr>
+        `).join('');
+      }
+
+      // ---------- RENDER EXPENSE TABLE & TOTALS ----------
+      function renderExpenses() {
+        if (!expenseTableBody) return;
+        // Calculate totals
+        const total = expenses.reduce((sum, e) => sum + e.amount, 0);
+        const cashTotal = expenses.filter(e => e.mode === 'Cash').reduce((sum, e) => sum + e.amount, 0);
+        const upiTotal = expenses.filter(e => e.mode === 'UPI' || e.mode === 'Bank Transfer').reduce((sum, e) => sum + e.amount, 0);
+        totalExpenseDisplay.textContent = `₹${total.toLocaleString('en-IN')}`;
+        cashExpenseDisplay.textContent = `₹${cashTotal.toLocaleString('en-IN')}`;
+        upiExpenseDisplay.textContent = `₹${upiTotal.toLocaleString('en-IN')}`;
+
+        expenseTableBody.innerHTML = expenses.map(exp => `
+          <tr class="border-t border-stone-200">
+            <td class="px-4 py-3 text-stone-600">${exp.date}</td>
+            <td class="px-4 py-3 font-medium">${exp.category}</td>
+            <td class="px-4 py-3 text-stone-600">${exp.note}</td>
+            <td class="px-4 py-3 font-semibold">₹${exp.amount.toLocaleString('en-IN')}</td>
+            <td class="px-4 py-3"><span class="text-xs px-2 py-0.5 rounded-full ${exp.mode === 'Cash' ? 'bg-green-50 text-green-700' : exp.mode === 'UPI' ? 'bg-blue-50 text-blue-700' : 'bg-purple-50 text-purple-700'}">${exp.mode}</span></td>
+            <td class="px-4 py-3">
+              <button data-expense-delete="${exp.id}" class="text-red-500 hover:text-red-700 text-sm"><i class="fas fa-trash-alt"></i></button>
+            </td>
+          </tr>
+        `).join('');
+
+        // Attach delete listeners
+        document.querySelectorAll('[data-expense-delete]').forEach(btn => {
+          btn.addEventListener('click', (e) => {
+            const id = e.target.dataset.expenseDelete;
+            expenses = expenses.filter(exp => exp.id !== id);
+            renderExpenses();
+          });
+        });
+      }
+
+      // ---------- ADD WALK-IN GUEST ----------
+      document.getElementById('addWalkinBtn')?.addEventListener('click', () => {
+        const name = document.getElementById('walkinName').value.trim();
+        const phone = document.getElementById('walkinPhone').value.trim();
+        const type = document.getElementById('walkinType').value;
+        if (!name || !phone) return alert('Please enter name and phone');
+        const today = new Date().toISOString().slice(0, 10);
+        visitLog.push({ name, phone, date: today, type, status: 'Completed' });
+        renderCustomerVisitLog();
+        document.getElementById('walkinName').value = '';
+        document.getElementById('walkinPhone').value = '';
+      });
+
+      // ---------- ADD EXPENSE ----------
+      document.getElementById('expenseForm')?.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const date = document.getElementById('expenseDate').value || new Date().toISOString().slice(0, 10);
+        const category = document.getElementById('expenseCategory').value;
+        const note = document.getElementById('expenseNote').value.trim() || '—';
+        const amount = parseFloat(document.getElementById('expenseAmount').value);
+        const mode = document.getElementById('expenseMode').value;
+        if (!amount || amount <= 0) return alert('Enter a valid amount');
+        const id = 'e' + Date.now() + Math.random().toString(36).substr(2, 4);
+        expenses.push({ id, date, category, note, amount, mode });
+        renderExpenses();
+        document.getElementById('expenseNote').value = '';
+        document.getElementById('expenseAmount').value = '';
+      });
+
+      // ---------- VIEW TOGGLE ----------
+      function showCustomerView() {
+        customerView.classList.remove('hidden');
+        adminView.classList.add('hidden');
+        viewCustomerBtn.classList.add('bg-white', 'shadow-sm', 'text-stone-800');
+        viewCustomerBtn.classList.remove('text-stone-600');
+        viewAdminBtn.classList.remove('bg-white', 'shadow-sm', 'text-stone-800');
+        viewAdminBtn.classList.add('text-stone-600');
+        // Re-render customer menu to reflect latest availability
+        renderCustomerMenu(document.querySelector('.cat-tab.active')?.dataset.category || 'all');
+      }
+      function showAdminView() {
+        customerView.classList.add('hidden');
+        adminView.classList.remove('hidden');
+        viewAdminBtn.classList.add('bg-white', 'shadow-sm', 'text-stone-800');
+        viewAdminBtn.classList.remove('text-stone-600');
+        viewCustomerBtn.classList.remove('bg-white', 'shadow-sm', 'text-stone-800');
+        viewCustomerBtn.classList.add('text-stone-600');
+        // Refresh admin data
+        renderAdminMenuList();
+        renderCustomerVisitLog();
+        renderExpenses();
+      }
+
+      viewCustomerBtn?.addEventListener('click', showCustomerView);
+      viewAdminBtn?.addEventListener('click', showAdminView);
+
+      // ---------- CATEGORY TABS ----------
+      categoryTabs.forEach(tab => {
+        tab.addEventListener('click', () => {
+          categoryTabs.forEach(t => t.classList.remove('active', 'bg-amber-600', 'text-white', 'border-amber-600'));
+          tab.classList.add('active', 'bg-amber-600', 'text-white', 'border-amber-600');
+          renderCustomerMenu(tab.dataset.category);
+        });
+      });
+
+      // ---------- PRE-BOOK MODAL ----------
+      openPreBookModalBtn?.addEventListener('click', () => {
+        preBookModal.classList.remove('hidden');
+        bookingReceipt.classList.add('hidden');
+        preBookForm.classList.remove('hidden');
+      });
+      closePreBookModal?.addEventListener('click', () => {
+        preBookModal.classList.add('hidden');
+        preBookForm.classList.remove('hidden');
+        bookingReceipt.classList.add('hidden');
+      });
+      // Close on overlay click
+      preBookModal?.addEventListener('click', (e) => {
+        if (e.target === preBookModal) {
+          preBookModal.classList.add('hidden');
+          preBookForm.classList.remove('hidden');
+          bookingReceipt.classList.add('hidden');
+        }
+      });
+
+      preBookForm?.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const name = document.getElementById('guestName').value.trim();
+        const phone = document.getElementById('guestPhone').value.trim();
+        const date = document.getElementById('guestDate').value;
+        const time = document.getElementById('guestTime').value;
+        const guests = document.getElementById('guestCount').value;
+        const seating = document.getElementById('seatingPref').value;
+
+        if (!name || !phone || !date) return alert('Please fill all required fields');
+
+        // Add to visit log (Pre-Booking)
+        visitLog.push({
+          name: name,
+          phone: phone,
+          date: date,
+          type: 'Pre-Booking',
+          status: 'Confirmed'
+        });
+
+        // Show receipt
+        preBookForm.classList.add('hidden');
+        bookingReceipt.classList.remove('hidden');
+        receiptDetails.innerHTML = `
+          <strong>${name}</strong> • ${phone}<br>
+          ${date} • ${time} • ${guests} guests • ${seating}<br>
+          <span class="text-xs">Token ₹200 paid (demo). Show this at counter.</span>
+        `;
+        // Re-render customer log if admin visible? If admin is hidden, we'll re-render when switching.
+        // But also can update now if admin is visible (unlikely while modal open, but safe)
+        if (!adminView.classList.contains('hidden')) {
+          renderCustomerVisitLog();
+        }
+      });
+
+      // ---------- ADMIN TABS ----------
+      adminTabs.forEach(tab => {
+        tab.addEventListener('click', () => {
+          adminTabs.forEach(t => t.classList.remove('active', 'text-amber-600', 'border-amber-600'));
+          tab.classList.add('active', 'text-amber-600', 'border-amber-600');
+          const tabName = tab.dataset.adminTab;
+          adminTabContents.forEach(content => {
+            if (content.id === `admin${tabName.charAt(0).toUpperCase() + tabName.slice(1)}Tab`) {
+              content.classList.remove('hidden');
+            } else {
+              content.classList.add('hidden');
+            }
+          });
+        });
+      });
+
+      // ---------- INITIAL RENDERS ----------
+      renderCustomerMenu('all');
+      // Set default expense date to today
+      const today = new Date().toISOString().slice(0, 10);
+      const expenseDateInput = document.getElementById('expenseDate');
+      if (expenseDateInput) expenseDateInput.value = today;
+      const guestDateInput = document.getElementById('guestDate');
+      if (guestDateInput) guestDateInput.value = today;
+
+      // Initial renders for admin (even if hidden, data prepared)
+      renderAdminMenuList();
+      renderCustomerVisitLog();
+      renderExpenses();
+
+      // Make sure customer view is default
+      showCustomerView();
+    })();
+  </script>
+</body>
+</html>
